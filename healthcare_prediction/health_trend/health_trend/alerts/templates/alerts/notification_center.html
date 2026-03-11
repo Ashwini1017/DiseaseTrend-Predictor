@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-bell"></i> Notification Center</h1>
+        <button class="btn btn-success" onclick="markAllRead()">Mark All Read</button>
+      </div>
+      <div class="card mb-4" id="bulkActions" style="display:none;">
+        <div class="card-body">
+          <span id="selectedCount">0 notifications selected</span>
+          <button class="btn btn-sm btn-success" onclick="bulkMarkRead()">Mark Read</button>
+          <button class="btn btn-sm btn-danger" onclick="bulkDelete()">Delete</button>
+          <button class="btn btn-sm btn-secondary" onclick="clearSelection()">Clear</button>
+        </div>
+      </div>
+      <div class="row">
+        {% for notification in notifications %}
+        <div class="col-md-12 mb-3">
+          <div class="card notification-card {% if not notification.is_read %}border-warning{% endif %}">
+            <div class="card-body">
+              <div class="d-flex align-items-center mb-2">
+                <input type="checkbox" class="notification-checkbox mr-3" value="{{ notification.id }}">
+                <h5 class="card-title mb-0">
+                  <span class="badge badge-{{ notification.notification_type }} mr-2">{{ notification.notification_type|title }}</span>
+                  {{ notification.title }}
+                </h5>
+                {% if not notification.is_read %}
+                <span class="badge badge-warning ml-2">New</span>
+                {% endif %}
+              </div>
+              <p class="card-text">{{ notification.message }}</p>
+              <small class="text-muted">{{ notification.created_at|date:"M d, Y H:i" }}</small>
+              <div class="ml-3">
+                {% if not notification.is_read %}
+                <button class="btn btn-sm btn-primary mark-read" data-id="{{ notification.id }}">Mark Read</button>
+                {% endif %}
+                <button class="btn btn-sm btn-danger delete-notification" data-id="{{ notification.id }}">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-md-12">
+          <div class="alert alert-info text-center">No notifications found</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+<div id="alert-area"></div>
+
+<script>
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+const csrftoken = getCookie('csrftoken');
+
+// Show alert
+function showAlert(message, type='success') {
+  const alert = document.createElement('div');
+  alert.className = `alert alert-${type} alert-dismissible fade show`;
+  alert.role = 'alert';
+  alert.innerHTML = `${message}<button type="button" class="close" data-dismiss="alert">&times;</button>`;
+  document.getElementById('alert-area').appendChild(alert);
+  setTimeout(() => alert.remove(), 3000);
+}
+
+// Update notification badge
+function updateBadge() {
+  fetch('/alerts/api/notifications/')
+    .then(res => res.json())
+    .then(data => {
+      const badge = document.getElementById('notificationBadge');
+      if (data.unread_count > 0) {
+        badge.textContent = data.unread_count;
+        badge.style.display = '';
+      } else {
+        badge.style.display = 'none';
+      }
+    });
+}
+
+// Checkbox selection
+document.querySelectorAll('.notification-checkbox').forEach(cb => {
+  cb.addEventListener('change', updateBulkActions);
+});
+function updateBulkActions() {
+  const checked = document.querySelectorAll('.notification-checkbox:checked').length;
+  document.getElementById('bulkActions').style.display = checked > 0 ? '' : 'none';
+  document.getElementById('selectedCount').textContent = `${checked} notification${checked > 1 ? 's' : ''} selected`;
+}
+
+// Mark single notification as read
+document.querySelectorAll('.mark-read').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const id = this.dataset.id;
+    fetch(`/alerts/api/notifications/${id}/read/`, {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrftoken}
+    }).then(res => {
+      if (res.ok) {
+        const card = this.closest('.notification-card');
+        card.classList.remove('border-warning');
+        card.querySelector('.badge-warning')?.remove();
+        this.remove();
+        showAlert('Notification marked as read successfully');
+        updateBadge();
+      } else {
+        showAlert('Failed to mark as read', 'danger');
+      }
+    });
+  });
+});
+
+// Delete single notification
+document.querySelectorAll('.delete-notification').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const id = this.dataset.id;
+    if (confirm('Are you sure you want to delete this notification?')) {
+      fetch(`/alerts/api/notifications/${id}/delete/`, {
+        method: 'POST',
+        headers: {'X-CSRFToken': csrftoken}
+      }).then(res => {
+        if (res.ok) {
+          this.closest('.col-md-12').remove();
+          showAlert('Notification deleted successfully');
+          updateBadge();
+        } else {
+          showAlert('Failed to delete notification', 'danger');
+        }
+      });
+    }
+  });
+});
+
+// Bulk mark as read
+window.bulkMarkRead = function() {
+  const ids = Array.from(document.querySelectorAll('.notification-checkbox:checked')).map(cb => cb.value);
+  if (!ids.length) return;
+  fetch('/alerts/api/notifications/bulk-mark-read/', {
+    method: 'POST',
+    headers: {'X-CSRFToken': csrftoken, 'Content-Type': 'application/json'},
+    body: JSON.stringify({notification_ids: ids})
+  }).then(res => {
+    if (res.ok) {
+      document.querySelectorAll('.notification-checkbox:checked').forEach(cb => {
+        const card = cb.closest('.notification-card');
+        card.classList.remove('border-warning');
+        card.querySelector('.badge-warning')?.remove();
+        card.querySelector('.mark-read')?.remove();
+        cb.checked = false;
+      });
+      updateBulkActions();
+      showAlert('Selected notifications marked as read successfully');
+      updateBadge();
+    } else {
+      showAlert('Failed to mark selected as read', 'danger');
+    }
+  });
+};
+
+// Bulk delete
+window.bulkDelete = function() {
+  const ids = Array.from(document.querySelectorAll('.notification-checkbox:checked')).map(cb => cb.value);
+  if (!ids.length) return;
+  if (confirm('Are you sure you want to delete the selected notifications?')) {
+    fetch('/alerts/api/notifications/bulk-delete/', {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrftoken, 'Content-Type': 'application/json'},
+      body: JSON.stringify({notification_ids: ids})
+    }).then(res => {
+      if (res.ok) {
+        document.querySelectorAll('.notification-checkbox:checked').forEach(cb => {
+          cb.closest('.col-md-12').remove();
+        });
+        updateBulkActions();
+        showAlert('Selected notifications deleted successfully');
+        updateBadge();
+      } else {
+        showAlert('Failed to delete selected notifications', 'danger');
+      }
+    });
+  }
+};
+
+// Mark all as read
+window.markAllRead = function() {
+  fetch('/alerts/api/notifications/mark-all-read/', {
+    method: 'POST',
+    headers: {'X-CSRFToken': csrftoken}
+  }).then(res => {
+    if (res.ok) {
+      document.querySelectorAll('.notification-card').forEach(card => {
+        card.classList.remove('border-warning');
+        card.querySelector('.badge-warning')?.remove();
+        card.querySelector('.mark-read')?.remove();
+      });
+      showAlert('All notifications marked as read successfully');
+      updateBadge();
+    } else {
+      showAlert('Failed to mark all as read', 'danger');
+    }
+  });
+};
+
+// Clear selection
+window.clearSelection = function() {
+  document.querySelectorAll('.notification-checkbox').forEach(cb => cb.checked = false);
+  updateBulkActions();
+};
+</script>
+{% endblock %}

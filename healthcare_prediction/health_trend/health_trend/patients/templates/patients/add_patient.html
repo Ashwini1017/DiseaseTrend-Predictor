@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Add Patient{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-12">
+    <div class="card shadow">
+      <div class="card-header bg-primary text-white">
+        <h3 class="mb-0"><i class="fas fa-user-plus"></i> Add New Patient</h3>
+        <small>Complete patient information form</small>
+      </div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          
+          {% if form.non_field_errors %}
+          <div class="alert alert-danger alert-dismissible fade show">
+            {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+            {% endfor %}
+            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+          </div>
+          {% endif %}
+          
+          <!-- Basic Information -->
+          <h5 class="mt-4 mb-3 border-bottom pb-2"><i class="fas fa-id-card"></i> Basic Information</h5>
+          
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="id_name">Full Name *</label>
+              {{ form.name }}
+              {% if form.name.errors %}<div class="invalid-feedback d-block">{{ form.name.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group col-md-6">
+              <label for="id_age">Age (years) *</label>
+              {{ form.age }}
+              {% if form.age.errors %}<div class="invalid-feedback d-block">{{ form.age.errors }}</div>{% endif %}
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group col-md-4">
+              <label for="id_gender">Gender *</label>
+              {{ form.gender }}
+              {% if form.gender.errors %}<div class="invalid-feedback d-block">{{ form.gender.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group col-md-4">
+              <label for="id_date_of_birth">Date of Birth</label>
+              {{ form.date_of_birth }}
+              {% if form.date_of_birth.errors %}<div class="invalid-feedback d-block">{{ form.date_of_birth.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group col-md-4">
+              <label for="id_blood_type">Blood Type</label>
+              {{ form.blood_type }}
+              {% if form.blood_type.errors %}<div class="invalid-feedback d-block">{{ form.blood_type.errors }}</div>{% endif %}
+            </div>
+          </div>
+          
+          <!-- Contact Information -->
+          <h5 class="mt-4 mb-3 border-bottom pb-2"><i class="fas fa-phone"></i> Contact Information</h5>
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="id_phone">Phone Number</label>
+              {{ form.phone }}
+              {% if form.phone.errors %}<div class="invalid-feedback d-block">{{ form.phone.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group col-md-6">
+              <label for="id_email">Email Address</label>
+              {{ form.email }}
+              {% if form.email.errors %}<div class="invalid-feedback d-block">{{ form.email.errors }}</div>{% endif %}
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="id_location">City/Location *</label>
+              {{ form.location }}
+              {% if form.location.errors %}<div class="invalid-feedback d-block">{{ form.location.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group col-md-6">
+              <label for="id_address">Full Address</label>
+              {{ form.address }}
+              {% if form.address.errors %}<div class="invalid-feedback d-block">{{ form.address.errors }}</div>{% endif %}
+            </div>
+          </div>
+          
+          <!-- Health Information -->
+          <h5 class="mt-4 mb-3 border-bottom pb-2"><i class="fas fa-heartbeat"></i> Health Information</h5>
+          <div class="form-row">
+            <div class="form-group col-md-3">
+              <label for="id_height">Height (cm)</label>
+              {{ form.height }}
+              {% if form.height.errors %}<div class="invalid-feedback d-block">{{ form.height.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group col-md-3">
+              <label for="id_weight">Weight (kg)</label>
+              {{ form.weight }}
+              {% if form.weight.errors %}<div class="invalid-feedback d-block">{{ form.weight.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group col-md-3">
+              <label for="id_bmi">BMI Calculation *</label>
+              {{ form.bmi }}
+              {% if form.bmi.errors %}<div class="invalid-feedback d-block">{{ form.bmi.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group col-md-3">
+              <label for="id_smoking_status">Smoking Status *</label>
+              {{ form.smoking_status }}
+              {% if form.smoking_status.errors %}<div class="invalid-feedback d-block">{{ form.smoking_status.errors }}</div>{% endif %}
+            </div>
+          </div>
+          
+          <!-- Medical History -->
+          <h5 class="mt-4 mb-3 border-bottom pb-2"><i class="fas fa-history"></i> Medical History</h5>
+          <div class="form-group">
+            <label for="id_medical_history">Previous Medical Conditions</label>
+            {{ form.medical_history }}
+            {% if form.medical_history.errors %}<div class="invalid-feedback d-block">{{ form.medical_history.errors }}</div>{% endif %}
+            <small class="form-text text-muted">List any previous illnesses, surgeries, or medical conditions</small>
+          </div>
+          
+          <div class="form-group">
+            <label for="id_allergies">Known Allergies</label>
+            {{ form.allergies }}
+            {% if form.allergies.errors %}<div class="invalid-feedback d-block">{{ form.allergies.errors }}</div>{% endif %}
+            <small class="form-text text-muted">List any allergies to medications, foods, or other substances</small>
+          </div>
+          
+          <div class="form-group">
+            <label for="id_current_medications">Current Medications</label>
+            {{ form.current_medications }}
+            {% if form.current_medications.errors %}<div class="invalid-feedback d-block">{{ form.current_medications.errors }}</div>{% endif %}
+            <small class="form-text text-muted">List all current medications with dosages</small>
+          </div>
+          
+          <!-- Emergency Contact -->
+          <h5 class="mt-4 mb-3 border-bottom pb-2"><i class="fas fa-phone-alt"></i> Emergency Contact</h5>
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="id_emergency_contact_name">Emergency Contact Name</label>
+              {{ form.emergency_contact_name }}
+              {% if form.emergency_contact_name.errors %}<div class="invalid-feedback d-block">{{ form.emergency_contact_name.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group col-md-3">
+              <label for="id_emergency_contact_phone">Contact Phone</label>
+              {{ form.emergency_contact_phone }}
+              {% if form.emergency_contact_phone.errors %}<div class="invalid-feedback d-block">{{ form.emergency_contact_phone.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group col-md-3">
+              <label for="id_emergency_contact_relation">Relation</label>
+              {{ form.emergency_contact_relation }}
+              {% if form.emergency_contact_relation.errors %}<div class="invalid-feedback d-block">{{ form.emergency_contact_relation.errors }}</div>{% endif %}
+            </div>
+          </div>
+          
+          <!-- Form Actions -->
+          <div class="form-group mt-4">
+            <button class="btn btn-success btn-lg" type="submit">
+              <i class="fas fa-save"></i> Add Patient
+            </button>
+            <a href="{% url 'patients:patient_list' %}" class="btn btn-secondary btn-lg">
+              <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

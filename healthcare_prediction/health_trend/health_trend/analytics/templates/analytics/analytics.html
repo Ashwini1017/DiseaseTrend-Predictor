@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - Disease Trend{% endblock %}
+
+{% block content %}
+<h2><i class="fas fa-chart-bar"></i> Analytics & Reports</h2>
+
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-header">
+        <h5>Filters</h5>
+      </div>
+      <div class="card-body">
+        <form method="get" class="form-inline">
+          <input list="disease-list" type="text" name="disease" placeholder="Disease name" value="{{ filters.disease }}" class="form-control mr-2 mb-2"/>
+          <datalist id="disease-list">
+            {% for d in all_diseases %}
+            <option value="{{ d }}"></option>
+            {% endfor %}
+          </datalist>
+          <input list="location-list" type="text" name="location" placeholder="Location" value="{{ filters.location }}" class="form-control mr-2 mb-2"/>
+          <datalist id="location-list">
+            {% for loc in all_locations %}
+            <option value="{{ loc }}"></option>
+            {% endfor %}
+          </datalist>
+          <input type="date" name="start_date" value="{{ filters.start_date }}" class="form-control mr-2 mb-2"/>
+          <input type="date" name="end_date" value="{{ filters.end_date }}" class="form-control mr-2 mb-2"/>
+          <button class="btn btn-primary mb-2"><i class="fas fa-search"></i> Search</button>
+          <a href="{% url 'analytics:analytics' %}" class="btn btn-secondary mb-2 ml-2"><i class="fas fa-redo"></i> Reset</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="card bg-light">
+      <div class="card-body">
+        <h6 class="card-title">Total Records</h6>
+        <h3>{{ stats.total_records }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card bg-light">
+      <div class="card-body">
+        <h6 class="card-title">Unique Diseases</h6>
+        <h3>{{ stats.unique_diseases }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card bg-light">
+      <div class="card-body">
+        <h6 class="card-title">Unique Locations</h6>
+        <h3>{{ stats.unique_locations }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="alert alert-info">
+  <strong>Info:</strong> Filtered results show {{ records_count }} records matching your criteria.
+</div>
+
+{% endblock %}

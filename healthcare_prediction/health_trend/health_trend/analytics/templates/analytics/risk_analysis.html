@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% block title %}Risk Analysis - Analytics{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-exclamation-triangle"></i> Risk Analysis & Assessment</h1>
+        <a href="{% url 'analytics:dashboard' %}" class="btn btn-outline-secondary">
+          <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Current Risk Status -->
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header {% if risk_level == 'High' %}bg-danger{% elif risk_level == 'Medium' %}bg-warning{% else %}bg-success{% endif %} text-white">
+          <h4 class="mb-0">
+            <i class="fas fa-tachometer-alt"></i>
+            Current Risk Assessment: {{ risk_level }}
+            {% if risk_level == 'High' %}
+              <span class="badge badge-light ml-2">{{ risk_ratio }}x higher than average</span>
+            {% elif risk_level == 'Medium' %}
+              <span class="badge badge-light ml-2">{{ risk_ratio }}x higher than average</span>
+            {% else %}
+              <span class="badge badge-light ml-2">Stable conditions</span>
+            {% endif %}
+          </h4>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h5>Analysis Period</h5>
+              <p class="text-muted">{{ analysis_period }}</p>
+              <h5>Total Records Analyzed</h5>
+              <p class="text-muted">{{ total_records }}</p>
+            </div>
+            <div class="col-md-6">
+              <h5>Risk Ratio</h5>
+              <p class="{% if risk_ratio > 2 %}text-danger{% elif risk_ratio > 1.2 %}text-warning{% else %}text-success{% endif %}">
+                <strong>{{ risk_ratio }}x</strong> compared to historical average
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Risk Factors & Recommendations -->
+  <div class="row mb-4">
+    <div class="col-lg-6 mb-3">
+      <div class="card">
+        <div class="card-header bg-danger text-white">
+          <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Risk Factors Identified</h5>
+        </div>
+        <div class="card-body">
+          {% if risk_factors %}
+            <ul class="list-group list-group-flush">
+              {% for factor in risk_factors %}
+              <li class="list-group-item">
+                <i class="fas fa-exclamation-circle text-danger mr-2"></i>
+                {{ factor }}
+              </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted">No significant risk factors identified.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6 mb-3">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Recommendations</h5>
+        </div>
+        <div class="card-body">
+          {% if recommendations %}
+            <ul class="list-group list-group-flush">
+              {% for rec in recommendations %}
+              <li class="list-group-item">
+                <i class="fas fa-check-circle text-success mr-2"></i>
+                {{ rec }}
+              </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted">No specific recommendations at this time.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Risk Trend Chart -->
+  {% if risk_trend %}
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0"><i class="fas fa-chart-line"></i> Risk Trend Analysis (Last 4 Weeks)</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="riskTrendChart" 
+                  data-periods="{{ risk_periods|escapejs }}" 
+                  data-ratios="{{ risk_ratios|escapejs }}"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Detailed Risk Metrics -->
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Detailed Risk Metrics</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-lg-3 col-md-6 mb-3">
+              <div class="text-center">
+                <h3 class="{% if risk_ratio > 2 %}text-danger{% elif risk_ratio > 1.2 %}text-warning{% else %}text-success{% endif %}">
+                  {{ risk_ratio }}
+                </h3>
+                <p class="text-muted">Risk Ratio</p>
+                <small class="text-muted">vs. historical average</small>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+              <div class="text-center">
+                <h3 class="text-primary">{{ total_records }}</h3>
+                <p class="text-muted">Total Cases</p>
+                <small class="text-muted">in analysis period</small>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+              <div class="text-center">
+                <h3 class="text-info">{{ risk_factors|length }}</h3>
+                <p class="text-muted">Risk Factors</p>
+                <small class="text-muted">identified</small>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+              <div class="text-center">
+                <h3 class="text-success">{{ recommendations|length }}</h3>
+                <p class="text-muted">Recommendations</p>
+                <small class="text-muted">provided</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Risk Assessment Summary -->
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="fas fa-clipboard-check"></i> Risk Assessment Summary</h5>
+        </div>
+        <div class="card-body">
+          <div class="alert {% if risk_level == 'High' %}alert-danger{% elif risk_level == 'Medium' %}alert-warning{% else %}alert-success{% endif %}">
+            <h5>
+              {% if risk_level == 'High' %}
+                <i class="fas fa-exclamation-triangle"></i> HIGH RISK - Immediate Action Required
+              {% elif risk_level == 'Medium' %}
+                <i class="fas fa-exclamation-circle"></i> MEDIUM RISK - Monitor Closely
+              {% else %}
+                <i class="fas fa-check-circle"></i> LOW RISK - Normal Operations
+              {% endif %}
+            </h5>
+            <p class="mb-0">
+              {% if risk_level == 'High' %}
+                Disease incidence is significantly elevated. Implement emergency response protocols and increase resource allocation immediately.
+              {% elif risk_level == 'Medium' %}
+                Disease trends show moderate increase. Enhance monitoring and prepare contingency plans.
+              {% else %}
+                Disease patterns are within normal ranges. Continue standard surveillance and prevention measures.
+              {% endif %}
+            </p>
+          </div>
+
+          <div class="row mt-3">
+            <div class="col-md-6">
+              <h6>Next Steps:</h6>
+              <ul>
+                <li>Review and update alert thresholds</li>
+                <li>Communicate findings to healthcare staff</li>
+                <li>Monitor trends daily</li>
+                <li>Update emergency response plans if needed</li>
+              </ul>
+            </div>
+            <div class="col-md-6">
+              <h6>Data Sources:</h6>
+              <ul>
+                <li>Disease record database</li>
+                <li>Patient registration system</li>
+                <li>Historical trend analysis</li>
+                <li>Geographic distribution data</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if risk_trend %}
+<script>
+// Risk Trend Chart
+const riskCanvas = document.getElementById('riskTrendChart');
+const riskPeriods = JSON.parse(riskCanvas.dataset.periods);
+const riskRatios = JSON.parse(riskCanvas.dataset.ratios);
+
+const riskCtx = riskCanvas.getContext('2d');
+new Chart(riskCtx, {
+  type: 'line',
+  data: {
+    labels: riskPeriods,
+    datasets: [{
+      label: 'Risk Ratio',
+      data: riskRatios,
+      backgroundColor: 'rgba(220, 53, 69, 0.2)',
+      borderColor: 'rgba(220, 53, 69, 1)',
+      borderWidth: 2,
+      fill: true,
+      pointBackgroundColor: function(context) {
+        const value = context.parsed.y;
+        if (value > 2) return 'rgba(220, 53, 69, 1)'; // High
+        if (value > 1.2) return 'rgba(255, 193, 7, 1)'; // Medium
+        return 'rgba(40, 167, 69, 1)'; // Low
+      }
+    }]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: {
+        beginAtZero: true,
+        title: {
+          display: true,
+          text: 'Risk Ratio (x historical average)'
+        }
+      },
+      x: {
+        title: {
+          display: true,
+          text: 'Time Period'
+        }
+      }
+    },
+    plugins: {
+      legend: {
+        display: false
+      }
+    }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

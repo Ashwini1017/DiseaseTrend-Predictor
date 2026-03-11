@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My Reports{% endblock %}
+{% block content %}
+<h1>Generated Reports</h1>
+<table class="table">
+  <thead><tr><th>Name</th><th>Format</th><th>Status</th><th>Download</th></tr></thead>
+  <tbody>
+    {% for r in reports %}
+    <tr>
+      <td>{{ r.template.get_report_type_display }}</td>
+      <td>{{ r.format }}</td>
+      <td>{{ r.status }}</td>
+      <td>
+        {% if r.file_path and r.status == 'READY' %}
+        <a href="{{ r.file_path }}" class="btn btn-sm btn-success">Download</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

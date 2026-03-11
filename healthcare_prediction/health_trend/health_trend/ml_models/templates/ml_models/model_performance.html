@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Model Performance{% endblock %}
+{% block content %}
+<h1>Trained Model Versions</h1>
+<ul>
+  {% for m in models %}
+  <li>{{ m.name }} v{{ m.version }} - Accuracy {{ m.accuracy }} - F1 {{ m.f1_score }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}

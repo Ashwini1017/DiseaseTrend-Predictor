@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Complete Appointment{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0"><i class="fas fa-check-circle"></i> Complete Appointment</h3>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <h5 class="mb-3">Appointment Details</h5>
+                    <div class="card mb-4 bg-light">
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <p><strong>Patient:</strong> {{ appointment.patient.name }}</p>
+                                    <p><strong>Age:</strong> {{ appointment.patient.age }}</p>
+                                </div>
+                                <div class="col-md-6">
+<p><strong>Date & Time:</strong> {{ appointment.appointment_date|date:"M d, Y" }} at {{ appointment.appointment_time|time:"g:i A" }}</p>
+                                    <p><strong>Hospital:</strong> {{ appointment.hospital }}</p>
+                                </div>
+                            </div>
+                            {% if appointment.reason %}
+                                <p><strong>Reason:</strong> {{ appointment.reason }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <h5 class="mb-3">Visit Notes</h5>
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.notes.id_for_label }}" class="form-label">Medical Notes <span class="text-danger">*</span></label>
+                            {{ form.notes }}
+                            {% if form.notes.errors %}
+                                <div class="invalid-feedback d-block">{{ form.notes.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Document the findings, diagnosis, treatment plan, and any recommendations for follow-up.</small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-info text-white">
+                                <i class="fas fa-check-double"></i> Mark as Completed
+                            </button>
+                            <a href="{% url 'patients:doctor_appointments' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

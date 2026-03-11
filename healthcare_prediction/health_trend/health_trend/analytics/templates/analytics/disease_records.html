@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% block title %}Disease Records - Analytics{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-file-medical"></i> Disease Records Analytics</h1>
+        <a href="{% url 'analytics:dashboard' %}" class="btn btn-outline-secondary">
+          <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Statistics -->
+  <div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card bg-primary text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-file-medical"></i> Total Records</h5>
+          <h2>{{ total_records }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card bg-danger text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-exclamation-triangle"></i> Critical Cases</h5>
+          <h2>{{ severity_dist.Critical }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card bg-warning text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-chart-line"></i> This Month</h5>
+          <h2>{{ current_month_count }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card bg-success text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-disease"></i> Unique Diseases</h5>
+          <h2>{{ disease_freq|length }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row mb-4">
+    <div class="col-lg-6 mb-3">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="fas fa-disease"></i> Top Diseases</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="diseaseChart" 
+                  data-names="{{ disease_names|escapejs }}" 
+                  data-counts="{{ disease_counts|escapejs }}"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6 mb-3">
+      <div class="card">
+        <div class="card-header bg-danger text-white">
+          <h5 class="mb-0"><i class="fas fa-exclamation-circle"></i> Severity Distribution</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="severityChart" 
+                  data-labels="{{ severity_labels|escapejs }}" 
+                  data-data="{{ severity_data|escapejs }}"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly Trend -->
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Monthly Trend (Last 12 Months)</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="monthlyTrendChart" 
+                  data-labels="{{ monthly_labels|escapejs }}" 
+                  data-data="{{ monthly_data|escapejs }}"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Records Table -->
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="fas fa-list"></i> Disease Records</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Disease</th>
+                  <th>Diagnosis Date</th>
+                  <th>Severity</th>
+                  <th>Age</th>
+                  <th>Gender</th>
+                  <th>Location</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for record in page_obj %}
+                <tr>
+                  <td>{{ record.patient.name }}</td>
+                  <td>
+                    <span class="badge badge-primary">{{ record.disease_name }}</span>
+                  </td>
+                  <td>{{ record.diagnosis_date|date:"M d, Y" }}</td>
+                  <td>
+                    {% if record.severity == 'Critical' %}
+                      <span class="badge badge-danger">{{ record.severity }}</span>
+                    {% elif record.severity == 'Severe' %}
+                      <span class="badge badge-warning">{{ record.severity }}</span>
+                    {% elif record.severity == 'Moderate' %}
+                      <span class="badge badge-info">{{ record.severity }}</span>
+                    {% else %}
+                      <span class="badge badge-success">{{ record.severity }}</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ record.patient.age }}</td>
+                  <td>
+                    {% if record.patient.gender == 'M' %}
+                      <span class="badge badge-primary">Male</span>
+                    {% elif record.patient.gender == 'F' %}
+                      <span class="badge badge-danger">Female</span>
+                    {% else %}
+                      <span class="badge badge-secondary">{{ record.patient.gender }}</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ record.patient.location }}</td>
+                  <td>
+                    <a href="{% url 'patients:patient_detail' record.patient.id %}" class="btn btn-sm btn-outline-primary">
+                      <i class="fas fa-eye"></i> View Patient
+                    </a>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="8" class="text-center text-muted">No disease records found.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          {% if page_obj.has_other_pages %}
+          <nav aria-label="Records pagination" class="mt-3">
+            <ul class="pagination justify-content-center">
+              {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+              </li>
+              {% endif %}
+
+              {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                  <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+              {% endfor %}
+
+              {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+              {% endif %}
+            </ul>
+          </nav>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Disease Frequency Chart
+const diseaseCanvas = document.getElementById('diseaseChart');
+const diseaseNames = JSON.parse(diseaseCanvas.dataset.names);
+const diseaseCounts = JSON.parse(diseaseCanvas.dataset.counts);
+
+const diseaseCtx = diseaseCanvas.getContext('2d');
+new Chart(diseaseCtx, {
+  type: 'horizontalBar',
+  data: {
+    labels: diseaseNames,
+    datasets: [{
+      label: 'Cases',
+      data: diseaseCounts,
+      backgroundColor: 'rgba(0, 123, 255, 0.6)',
+      borderColor: 'rgba(0, 123, 255, 1)',
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      x: {
+        beginAtZero: true
+      }
+    }
+  }
+});
+
+// Severity Distribution Chart
+const severityCanvas = document.getElementById('severityChart');
+const severityLabels = JSON.parse(severityCanvas.dataset.labels);
+const severityData = JSON.parse(severityCanvas.dataset.data);
+
+const severityCtx = severityCanvas.getContext('2d');
+new Chart(severityCtx, {
+  type: 'doughnut',
+  data: {
+    labels: severityLabels,
+    datasets: [{
+      data: severityData,
+      backgroundColor: [
+        'rgba(40, 167, 69, 0.6)',   // Mild
+        'rgba(23, 162, 184, 0.6)',  // Moderate
+        'rgba(255, 193, 7, 0.6)',   // Severe
+        'rgba(220, 53, 69, 0.6)'    // Critical
+      ],
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true
+  }
+});
+
+// Monthly Trend Chart
+const trendCanvas = document.getElementById('monthlyTrendChart');
+const monthlyLabels = JSON.parse(trendCanvas.dataset.labels);
+const monthlyData = JSON.parse(trendCanvas.dataset.data);
+
+const trendCtx = trendCanvas.getContext('2d');
+new Chart(trendCtx, {
+  type: 'line',
+  data: {
+    labels: monthlyLabels,
+    datasets: [{
+      label: 'Disease Cases',
+      data: monthlyData,
+      backgroundColor: 'rgba(23, 162, 184, 0.2)',
+      borderColor: 'rgba(23, 162, 184, 1)',
+      borderWidth: 2,
+      fill: true
+    }]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: {
+        beginAtZero: true
+      }
+    }
+  }
+});
+</script>
+{% endblock %}

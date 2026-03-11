@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Anomaly Detection{% endblock %}
+{% block content %}
+<h1>Anomaly Detection Results</h1>
+<p>List of currently active anomalies.</p>
+<ul>
+  {% for anomaly in anomalies %}
+  <li>{{ anomaly.disease_name }} in {{ anomaly.location }} - score: {{ anomaly.anomaly_score }}</li>
+  {% empty %}<li>No anomalies detected.</li>{% endfor %}
+</ul>
+{% endblock %}

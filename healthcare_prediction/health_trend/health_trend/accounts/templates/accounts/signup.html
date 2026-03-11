@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - Disease Trend Analytics{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-6">
+    <div class="card shadow">
+      <div class="card-body">
+        <h2 class="text-center mb-4"><i class="fas fa-user-plus"></i> Create Account</h2>
+        
+        <form method="post">
+          {% csrf_token %}
+          
+          {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+          {% endif %}
+          
+          <div class="form-group">
+            {{ form.username.label_tag }}
+            {{ form.username }}
+            {% if form.username.errors %}
+            <div class="invalid-feedback d-block">
+              {{ form.username.errors }}
+            </div>
+            {% endif %}
+          </div>
+          
+          <div class="form-group">
+            {{ form.email.label_tag }}
+            {{ form.email }}
+            {% if form.email.errors %}
+            <div class="invalid-feedback d-block">
+              {{ form.email.errors }}
+            </div>
+            {% endif %}
+          </div>
+          
+          <div class="form-group">
+            {{ form.role.label_tag }}
+            {{ form.role }}
+            {% if form.role.errors %}
+            <div class="invalid-feedback d-block">
+              {{ form.role.errors }}
+            </div>
+            {% endif %}
+          </div>
+          
+          <div class="form-group">
+            {{ form.password1.label_tag }}
+            {{ form.password1 }}
+            {% if form.password1.errors %}
+            <div class="invalid-feedback d-block">
+              {{ form.password1.errors }}
+            </div>
+            {% endif %}
+          </div>
+          
+          <div class="form-group">
+            {{ form.password2.label_tag }}
+            {{ form.password2 }}
+            {% if form.password2.errors %}
+            <div class="invalid-feedback d-block">
+              {{ form.password2.errors }}
+            </div>
+            {% endif %}
+          </div>
+          
+          <button class="btn btn-success btn-block" type="submit">
+            <i class="fas fa-user-plus"></i> Sign Up
+          </button>
+        </form>
+        
+        <hr>
+        <p class="text-center">Already have an account? <a href="{% url 'accounts:login' %}">Login here</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

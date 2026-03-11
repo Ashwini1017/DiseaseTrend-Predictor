@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-8 mx-auto">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h2 class="mb-0"><i class="fas fa-user-cog"></i> Profile Settings</h2>
+        </div>
+        <div class="card-body">
+          <!-- User Information -->
+          <h4 class="mb-4"><i class="fas fa-user-circle"></i> Account Information</h4>
+          
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label"><strong>Username</strong></label>
+              <p class="form-control-plaintext">{{ user.username }}</p>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label"><strong>Email</strong></label>
+              <p class="form-control-plaintext">{{ user.email|default:"Not set" }}</p>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label"><strong>First Name</strong></label>
+              <p class="form-control-plaintext">{{ user.first_name|default:"Not set" }}</p>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label"><strong>Last Name</strong></label>
+              <p class="form-control-plaintext">{{ user.last_name|default:"Not set" }}</p>
+            </div>
+          </div>
+
+          <hr>
+
+          <!-- Profile Information -->
+          <h4 class="mb-4"><i class="fas fa-id-badge"></i> Profile Details</h4>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label"><strong>Role</strong></label>
+              <p class="form-control-plaintext">
+                {% if profile.role == "admin" %}
+                  <span class="badge badge-danger">Administrator</span>
+                {% elif profile.role == "doctor" %}
+                  <span class="badge badge-primary">Doctor</span>
+                {% elif profile.role == "analyst" %}
+                  <span class="badge badge-info">Analyst</span>
+                {% else %}
+                  <span class="badge badge-success">Patient</span>
+                {% endif %}
+              </p>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label"><strong>Phone</strong></label>
+              <p class="form-control-plaintext">{{ profile.phone|default:"Not set" }}</p>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-12">
+              <label class="form-label"><strong>Address</strong></label>
+              <p class="form-control-plaintext">{{ profile.address|default:"Not set" }}</p>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-12">
+              <label class="form-label"><strong>Member Since</strong></label>
+              <p class="form-control-plaintext">{{ user.date_joined|date:"M d, Y" }}</p>
+            </div>
+          </div>
+
+          <hr>
+
+          <!-- Action Buttons -->
+          <div class="mt-4">
+            <a href="{% url 'home' %}" class="btn btn-secondary">
+              <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+            <a href="{% url 'accounts:logout' %}" class="btn btn-danger">
+              <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Box -->
+      <div class="alert alert-info mt-4" style="border-left: 4px solid #17a2b8;">
+        <h5 class="alert-heading"><i class="fas fa-info-circle"></i> Profile Information</h5>
+        <p class="mb-0">This is a read-only view of your profile. To make changes to your account details, please contact your administrator.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-control-plaintext {
+    color: #333;
+    font-weight: 500;
+    padding: 0.375rem 0;
+  }
+  
+  .badge {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+  }
+  
+  .card {
+    border: none;
+    border-top: 4px solid #007bff;
+  }
+  
+  .card-header {
+    border-bottom: 1px solid #dee2e6;
+  }
+</style>
+{% endblock %}

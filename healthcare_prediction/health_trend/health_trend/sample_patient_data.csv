@@ -1,0 +1,21 @@
+name,age,gender,location,smoking_status,bmi,disease_name,diagnosis_date,severity,visit_type
+John Doe,45,M,New York,yes,28.5,Diabetes,2024-01-15,moderate,OPD
+Jane Smith,38,F,Los Angeles,no,23.2,Hypertension,2024-02-20,mild,OPD
+Robert Wilson,52,M,Chicago,yes,31.2,Diabetes,2024-03-10,severe,IPD
+Emma Johnson,42,F,Houston,no,26.8,COVID-19,2024-01-05,moderate,OPD
+Michael Brown,58,M,Phoenix,yes,29.5,Hypertension,2024-04-12,mild,OPD
+Sarah Davis,35,F,Philadelphia,no,22.1,Asthma,2024-02-28,mild,OPD
+David Miller,48,M,San Antonio,yes,30.2,Diabetes,2024-03-22,moderate,OPD
+Lisa Anderson,41,F,San Diego,no,25.3,COVID-19,2024-02-14,severe,IPD
+James Taylor,55,M,Dallas,yes,32.1,Hypertension,2024-04-05,moderate,OPD
+Patricia White,39,F,San Jose,no,24.5,Asthma,2024-01-19,mild,OPD
+Christopher Lee,50,M,Austin,yes,28.9,Malaria,2024-03-30,moderate,OPD
+Jennifer Clark,44,F,Jacksonville,no,26.2,Typhoid,2024-02-11,mild,OPD
+Daniel Harris,60,M,Fort Worth,yes,31.8,Diabetes,2024-04-18,severe,IPD
+Linda Martinez,37,F,Columbus,no,23.7,COVID-19,2024-03-05,mild,OPD
+Paul Garcia,53,M,Charlotte,yes,29.4,Hypertension,2024-01-30,moderate,OPD
+Barbara Rodriguez,46,F,San Francisco,no,25.9,Asthma,2024-02-09,mild,OPD
+Mark Lopez,49,M,Indianapolis,yes,30.5,Malaria,2024-04-01,moderate,OPD
+Susan Hill,43,F,Austin,no,24.8,Dengue,2024-03-18,mild,OPD
+Steven Scott,57,M,Seattle,yes,32.3,Diabetes,2024-02-25,severe,IPD
+Jessica Green,40,F,Denver,no,23.4,COVID-19,2024-01-12,moderate,OPD

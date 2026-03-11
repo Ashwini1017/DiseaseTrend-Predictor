@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}My Health Profile{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+  <div class="col-md-12">
+    <div class="d-flex justify-content-between align-items-center">
+      <h1><i class="fas fa-user-heart"></i> My Health Profile</h1>
+      <span class="badge badge-info badge-lg" style="font-size: 1rem; padding: 0.5rem 1rem;">Read-Only View</span>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-8">
+    <div class="card shadow">
+      <div class="card-header bg-primary text-white">
+        <h3 class="mb-0"><i class="fas fa-user-circle"></i> {{ patient.name }}</h3>
+      </div>
+      <div class="card-body">
+        <!-- Basic Info -->
+        <h5 class="border-bottom pb-2 mb-3"><i class="fas fa-id-card"></i> Basic Information</h5>
+        <div class="row">
+          <div class="col-md-6">
+            <p><strong>Age:</strong> {{ patient.age }} years</p>
+            <p><strong>Date of Birth:</strong> {% if patient.date_of_birth %}{{ patient.date_of_birth|date:"M d, Y" }}{% else %}N/A{% endif %}</p>
+            <p><strong>Gender:</strong> {{ patient.get_gender_display }}</p>
+            <p><strong>Blood Type:</strong> {{ patient.blood_type|default:"Not specified" }}</p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Phone:</strong> {{ patient.phone|default:"Not specified" }}</p>
+            <p><strong>Email:</strong> {{ patient.email|default:"Not specified" }}</p>
+            <p><strong>Location:</strong> {{ patient.location }}</p>
+            <p><strong>Address:</strong> {{ patient.address|default:"Not specified" }}</p>
+          </div>
+        </div>
+
+        <!-- Health Metrics -->
+        <h5 class="border-bottom pb-2 mb-3 mt-4"><i class="fas fa-heartbeat"></i> Health Metrics</h5>
+        <div class="row">
+          <div class="col-md-6">
+            <p><strong>Height:</strong> {{ patient.height|default:"N/A" }} cm</p>
+            <p><strong>Weight:</strong> {{ patient.weight|default:"N/A" }} kg</p>
+            <p><strong>BMI:</strong> <strong class="text-danger">{{ patient.bmi }}</strong></p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Smoking Status:</strong> 
+              {% if patient.smoking_status == "yes" %}
+              <span class="badge badge-danger">{{ patient.get_smoking_status_display }}</span>
+              {% else %}
+              <span class="badge badge-success">{{ patient.get_smoking_status_display }}</span>
+              {% endif %}
+            </p>
+            <p><strong>Profile Created:</strong> {{ patient.created_at|date:"M d, Y" }}</p>
+            <p><strong>Last Updated:</strong> {{ patient.updated_at|date:"M d, Y H:i" }}</p>
+          </div>
+        </div>
+
+        <!-- Medical History -->
+        {% if patient.medical_history or patient.allergies or patient.current_medications %}
+        <h5 class="border-bottom pb-2 mb-3 mt-4"><i class="fas fa-history"></i> Medical Information</h5>
+        {% if patient.medical_history %}
+        <div class="mb-3">
+          <p><strong>Medical History:</strong></p>
+          <p class="text-muted">{{ patient.medical_history|linebreaks }}</p>
+        </div>
+        {% endif %}
+        {% if patient.allergies %}
+        <div class="mb-3">
+          <p><strong>Known Allergies:</strong></p>
+          <p class="text-danger font-weight-bold">{{ patient.allergies|linebreaks }}</p>
+        </div>
+        {% endif %}
+        {% if patient.current_medications %}
+        <div class="mb-3">
+          <p><strong>Current Medications:</strong></p>
+          <p class="text-muted">{{ patient.current_medications|linebreaks }}</p>
+        </div>
+        {% endif %}
+        {% endif %}
+
+        <!-- Emergency Contact -->
+        {% if patient.emergency_contact_name %}
+        <h5 class="border-bottom pb-2 mb-3 mt-4"><i class="fas fa-phone-alt"></i> Emergency Contact</h5>
+        <div class="row">
+          <div class="col-md-6">
+            <p><strong>Name:</strong> {{ patient.emergency_contact_name }}</p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Relation:</strong> {{ patient.emergency_contact_relation }}</p>
+          </div>
+        </div>
+        <p><strong>Phone:</strong> {{ patient.emergency_contact_phone }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="fas fa-file-medical"></i> Health Records</h5>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-info" role="alert">
+          <h6 class="mb-2"><strong>Total Visits:</strong></h6>
+          <h3 class="mb-0">{{ records.count }}</h3>
+        </div>
+        
+        {% if records %}
+        <h6 class="mb-3"><strong>Recent Diagnoses:</strong></h6>
+        <div class="list-group">
+          {% for record in records|slice:":5" %}
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h6 class="mb-1">{{ record.disease_name }}</h6>
+                <small class="text-muted">{{ record.diagnosis_date|date:"M d, Y" }}</small>
+              </div>
+              {% if record.severity == "severe" %}
+              <span class="badge badge-danger">{{ record.get_severity_display }}</span>
+              {% elif record.severity == "moderate" %}
+              <span class="badge badge-warning">{{ record.get_severity_display }}</span>
+              {% else %}
+              <span class="badge badge-info">{{ record.get_severity_display }}</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-success" role="alert">
+          <p class="mb-0">No health records found. You're in good standing!</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card shadow mt-3">
+      <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0"><i class="fas fa-tasks"></i> Quick Actions</h5>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-info mb-3">
+          <i class="fas fa-info-circle"></i> <strong>Note:</strong> Your profile is managed by your doctor. Contact your doctor to update any information.
+        </div>
+        {% if records %}
+        <a href="#viewRecords" class="btn btn-primary btn-block mb-2">
+          <i class="fas fa-list"></i> View All Health Records
+        </a>
+        {% endif %}
+        <a href="{% url 'home' %}" class="btn btn-secondary btn-block">
+          <i class="fas fa-home"></i> Back to Home
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Disease Records Section -->
+{% if records %}
+<div class="row mt-4">
+  <div class="col-md-12">
+    <div class="card shadow">
+      <div class="card-header bg-warning text-dark" id="viewRecords">
+        <h4 class="mb-0"><i class="fas fa-hospital-alt"></i> All Health Records ({{ records.count }})</h4>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0">
+          <thead class="bg-light">
+            <tr>
+              <th>Disease</th>
+              <th>Diagnosis Date</th>
+              <th>Severity</th>
+              <th>Visit Type</th>
+              <th>Recorded</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td><strong>{{ r.disease_name }}</strong></td>
+              <td>{{ r.diagnosis_date|date:"M d, Y" }}</td>
+              <td>
+                {% if r.severity == "severe" %}
+                <span class="badge badge-danger">{{ r.get_severity_display }}</span>
+                {% elif r.severity == "moderate" %}
+                <span class="badge badge-warning">{{ r.get_severity_display }}</span>
+                {% else %}
+                <span class="badge badge-info">{{ r.get_severity_display }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if r.visit_type == "IPD" %}
+                <span class="badge badge-primary">{{ r.visit_type }}</span>
+                {% else %}
+                <span class="badge badge-secondary">{{ r.visit_type }}</span>
+                {% endif %}
+              </td>
+              <td><small class="text-muted">{{ r.created_at|date:"M d, Y H:i" }}</small></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

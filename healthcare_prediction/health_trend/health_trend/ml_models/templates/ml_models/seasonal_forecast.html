@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Seasonal Forecast{% endblock %}
+{% block content %}
+<h1>Seasonal Disease Forecast</h1>
+<p>Predicted surges for the next 3 months.</p>
+{% if forecasts %}
+<ul>
+  {% for f in forecasts %}
+  <li>{{ f.disease }}: {{ f.predicted_cases }} cases ({{$ f.surge_probability|floatformat:1 }}% chance)</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No forecast data available.</p>
+{% endif %}
+{% endblock %}

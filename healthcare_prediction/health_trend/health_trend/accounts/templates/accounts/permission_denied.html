@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Permission Denied{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-6">
+    <div class="alert alert-danger" role="alert">
+      <h4 class="alert-heading"><i class="fas fa-ban"></i> Permission Denied</h4>
+      <p>You do not have permission to access this page. Your current role is: <strong>{{ user.profile.role }}</strong></p>
+      <hr>
+      <a href="/" class="btn btn-primary">Go to Home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

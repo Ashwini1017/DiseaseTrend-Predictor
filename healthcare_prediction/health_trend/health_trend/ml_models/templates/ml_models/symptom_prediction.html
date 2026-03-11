@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Symptom Prediction{% endblock %}
+{% block content %}
+<h1>Predict Disease from Symptoms</h1>
+<form method="post">{% csrf_token %}
+  <div class="form-group">
+    <label for="symptoms">Enter symptoms (comma-separated)</label>
+    <input type="text" class="form-control" name="symptoms" id="symptoms">
+  </div>
+  <button class="btn btn-primary" type="submit">Predict</button>
+</form>
+{% if predictions %}
+<h3>Predictions</h3>
+<ul>
+  {% for pred in predictions %}
+  <li>{{ pred.disease }} ({{ pred.confidence|floatformat:2 }}%)</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

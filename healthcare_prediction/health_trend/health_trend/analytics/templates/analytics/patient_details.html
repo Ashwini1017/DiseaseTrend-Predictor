@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}Patient Details - Analytics{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-users"></i> Patient Details & Analytics</h1>
+        <a href="{% url 'analytics:dashboard' %}" class="btn btn-outline-secondary">
+          <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Statistics -->
+  <div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card bg-primary text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-users"></i> Total Patients</h5>
+          <h2>{{ total_patients }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card bg-success text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-file-medical"></i> With Records</h5>
+          <h2>{{ patients_with_records }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card bg-info text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-chart-line"></i> Avg Diseases</h5>
+          <h2>{{ avg_diseases_per_patient }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card bg-warning text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-percentage"></i> Active Rate</h5>
+          <h2>{{ active_rate }}%</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Demographics Charts -->
+  <div class="row mb-4">
+    <div class="col-lg-6 mb-3">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="fas fa-birthday-cake"></i> Age Distribution</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="ageChart" 
+                  data-labels="{{ age_labels|escapejs }}" 
+                  data-data="{{ age_data|escapejs }}"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6 mb-3">
+      <div class="card">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0"><i class="fas fa-venus-mars"></i> Gender Distribution</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="genderChart" 
+                  data-labels="{{ gender_labels|escapejs }}" 
+                  data-data="{{ gender_data|escapejs }}"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Patient List -->
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="fas fa-list"></i> Patient Directory</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Age</th>
+                  <th>Gender</th>
+                  <th>Location</th>
+                  <th>Blood Type</th>
+                  <th>Disease Records</th>
+                  <th>Recent Activity</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for patient in page_obj %}
+                <tr>
+                  <td>{{ patient.name }}</td>
+                  <td>{{ patient.age }}</td>
+                  <td>
+                    {% if patient.gender == 'M' %}
+                      <span class="badge badge-primary">Male</span>
+                    {% elif patient.gender == 'F' %}
+                      <span class="badge badge-danger">Female</span>
+                    {% else %}
+                      <span class="badge badge-secondary">{{ patient.gender }}</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ patient.location }}</td>
+                  <td>
+                    <span class="badge badge-info">{{ patient.blood_type }}</span>
+                  </td>
+                  <td>
+                    <span class="badge badge-success">{{ patient.disease_count }}</span>
+                  </td>
+                  <td>
+                    {% if patient.recent_records > 0 %}
+                      <span class="badge badge-warning">{{ patient.recent_records }} recent</span>
+                    {% else %}
+                      <span class="text-muted">No recent activity</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <a href="{% url 'patients:patient_detail' patient.id %}" class="btn btn-sm btn-outline-primary">
+                      <i class="fas fa-eye"></i> View
+                    </a>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="8" class="text-center text-muted">No patients found.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          {% if page_obj.has_other_pages %}
+          <nav aria-label="Patient pagination" class="mt-3">
+            <ul class="pagination justify-content-center">
+              {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+              </li>
+              {% endif %}
+
+              {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                  <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+              {% endfor %}
+
+              {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+              </li>
+              {% endif %}
+            </ul>
+          </nav>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Age Distribution Chart
+const ageCanvas = document.getElementById('ageChart');
+const ageLabels = JSON.parse(ageCanvas.dataset.labels);
+const ageData = JSON.parse(ageCanvas.dataset.data);
+
+const ageCtx = ageCanvas.getContext('2d');
+new Chart(ageCtx, {
+  type: 'bar',
+  data: {
+    labels: ageLabels,
+    datasets: [{
+      label: 'Patients',
+      data: ageData,
+      backgroundColor: 'rgba(0, 123, 255, 0.6)',
+      borderColor: 'rgba(0, 123, 255, 1)',
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: {
+        beginAtZero: true
+      }
+    }
+  }
+});
+
+// Gender Distribution Chart
+const genderCanvas = document.getElementById('genderChart');
+const genderLabels = JSON.parse(genderCanvas.dataset.labels);
+const genderData = JSON.parse(genderCanvas.dataset.data);
+
+const genderCtx = genderCanvas.getContext('2d');
+new Chart(genderCtx, {
+  type: 'pie',
+  data: {
+    labels: genderLabels,
+    datasets: [{
+      data: genderData,
+      backgroundColor: [
+        'rgba(0, 123, 255, 0.6)',
+        'rgba(220, 53, 69, 0.6)',
+        'rgba(108, 117, 125, 0.6)'
+      ],
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true
+  }
+});
+</script>
+{% endblock %}

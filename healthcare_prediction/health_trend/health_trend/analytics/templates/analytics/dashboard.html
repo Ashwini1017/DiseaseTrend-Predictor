@@ -1,0 +1,438 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Disease Trend Analytics{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="dashboard-header mb-4">
+  <h1 class="mb-2"><i class="fas fa-chart-line"></i> Disease Trend Analytics Dashboard</h1>
+  <p class="text-muted">Real-time health insights and disease trend monitoring</p>
+</div>
+
+<!-- Risk Level Alert -->
+<div class="row mb-4">
+  <div class="col-md-12">
+    {% if risk_level == "High" %}
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+      <div class="d-flex align-items-center">
+        <i class="fas fa-exclamation-triangle fa-2x mr-3"></i>
+        <div>
+          <h4 class="alert-heading mb-1"><strong>🚨 HIGH RISK ALERT</strong></h4>
+          <p class="mb-0">Disease cases are increasing significantly! Recent average is <strong>{{ risk_ratio }}x</strong> higher than historical average. Immediate action recommended.</p>
+        </div>
+      </div>
+      <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+    </div>
+    {% elif risk_level == "Medium" %}
+    <div class="alert alert-warning alert-dismissible fade show shadow-sm" role="alert">
+      <div class="d-flex align-items-center">
+        <i class="fas fa-exclamation-circle fa-2x mr-3"></i>
+        <div>
+          <h4 class="alert-heading mb-1"><strong>⚠️ MEDIUM RISK ALERT</strong></h4>
+          <p class="mb-0">Moderate increase in disease cases detected. Recent average is <strong>{{ risk_ratio }}x</strong> higher than historical average.</p>
+        </div>
+      </div>
+      <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+    </div>
+    {% else %}
+    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+      <div class="d-flex align-items-center">
+        <i class="fas fa-check-circle fa-2x mr-3"></i>
+        <div>
+          <h4 class="alert-heading mb-1"><strong>✓ LOW RISK - STABLE</strong></h4>
+          <p class="mb-0">Disease trend is stable or declining. No immediate concerns detected.</p>
+        </div>
+      </div>
+      <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Key Metrics / KPI Cards -->
+<div class="row mb-4">
+  <div class="col-lg-3 col-md-6 mb-3">
+    <a href="{% url 'analytics:patient_details' %}" class="text-decoration-none">
+      <div class="metric-card bg-gradient-blue shadow-sm clickable-card">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="text-uppercase text-muted">Total Patients</h6>
+            <h2 class="mb-0">{{ total_patients }}</h2>
+          </div>
+          <i class="fas fa-users fa-3x opacity-20"></i>
+        </div>
+        <hr class="my-2">
+        <small class="text-muted">Active registered patients</small>
+      </div>
+    </a>
+  </div>
+  
+  <div class="col-lg-3 col-md-6 mb-3">
+    <a href="{% url 'analytics:disease_records' %}" class="text-decoration-none">
+      <div class="metric-card bg-gradient-info shadow-sm clickable-card">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="text-uppercase text-muted">Disease Records</h6>
+            <h2 class="mb-0">{{ total_records }}</h2>
+          </div>
+          <i class="fas fa-file-medical fa-3x opacity-20"></i>
+        </div>
+        <hr class="my-2">
+        <small class="text-muted">Total health records</small>
+      </div>
+    </a>
+  </div>
+  
+  <div class="col-lg-3 col-md-6 mb-3">
+    <a href="{% url 'analytics:risk_analysis' %}" class="text-decoration-none">
+      <div class="metric-card bg-gradient-warning shadow-sm clickable-card">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="text-uppercase text-muted">Risk Level</h6>
+            <h2 class="mb-0">
+              {% if risk_level == "High" %}<span class="badge badge-danger">{{ risk_level }}</span>
+              {% elif risk_level == "Medium" %}<span class="badge badge-warning">{{ risk_level }}</span>
+              {% else %}<span class="badge badge-success">{{ risk_level }}</span>{% endif %}
+            </h2>
+          </div>
+          <i class="fas fa-heartbeat fa-3x opacity-20"></i>
+        </div>
+        <hr class="my-2">
+        <small class="text-muted">Current risk status</small>
+      </div>
+    </a>
+  </div>
+  
+  <div class="col-lg-3 col-md-6 mb-3">
+    <div class="metric-card bg-gradient-danger shadow-sm">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h6 class="text-uppercase text-muted">Risk Ratio</h6>
+          <h2 class="mb-0">{{ risk_ratio }}x</h2>
+        </div>
+        <i class="fas fa-tachometer-alt fa-3x opacity-20"></i>
+      </div>
+      <hr class="my-2">
+      <small class="text-muted">vs. historical average</small>
+    </div>
+  </div>
+</div>
+
+<!-- Analytics Charts Section -->
+<div class="row mb-4">
+  <div class="col-md-12">
+    <h4 class="mb-3"><i class="fas fa-chart-bar"></i> Disease Trends & Analytics</h4>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-lg-6 mb-3">
+    <div class="card shadow-sm chart-card">
+      <div class="card-header bg-light border-0">
+        <h5 class="mb-0"><i class="fas fa-calendar-alt text-info"></i> Daily Disease Trend</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="dailyLine" style="max-height: 280px;"></canvas>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-lg-6 mb-3">
+    <div class="card shadow-sm chart-card">
+      <div class="card-header bg-light border-0">
+        <h5 class="mb-0"><i class="fas fa-hospital-alt text-primary"></i> Disease Frequency</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="diseaseBar" style="max-height: 280px;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-lg-6 mb-3">
+    <div class="card shadow-sm chart-card">
+      <div class="card-header bg-light border-0">
+        <h5 class="mb-0"><i class="fas fa-map-marker-alt text-success"></i> Geographic Distribution</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="locationPie" style="max-height: 280px;"></canvas>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-lg-6 mb-3">
+    <div class="card shadow-sm chart-card">
+      <div class="card-header bg-light border-0">
+        <h5 class="mb-0"><i class="fas fa-exclamation-circle text-warning"></i> Severity Breakdown</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="severityDoughnut" style="max-height: 280px;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-lg-6 mb-3">
+    <div class="card shadow-sm chart-card">
+      <div class="card-header bg-light border-0">
+        <h5 class="mb-0"><i class="fas fa-birthday-cake text-danger"></i> Age Group Analysis</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="ageGroupBar" style="max-height: 280px;"></canvas>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-lg-6 mb-3">
+    <div class="card shadow-sm chart-card">
+      <div class="card-header bg-light border-0">
+        <h5 class="mb-0"><i class="fas fa-venus-mars text-secondary"></i> Gender Distribution</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="genderPie" style="max-height: 280px;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-12 mb-3">
+    <div class="card shadow-sm chart-card">
+      <div class="card-header bg-light border-0">
+        <h5 class="mb-0"><i class="fas fa-line-chart text-purple"></i> Monthly Trend Analysis</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="monthlyLine" style="max-height: 300px;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Parse JSON-encoded context safely (use escapejs then JSON.parse)
+  const daily = JSON.parse('{{ daily|default:"[]"|escapejs }}');
+  const monthly = JSON.parse('{{ monthly|default:"[]"|escapejs }}');
+  const yearly = JSON.parse('{{ yearly|default:"[]"|escapejs }}');
+  const diseaseCounts = JSON.parse('{{ disease_counts|default:"{}"|escapejs }}');
+  const locationCounts = JSON.parse('{{ location_counts|default:"{}"|escapejs }}');
+  const ageGroup = JSON.parse('{{ age_group|default:"{}"|escapejs }}');
+  const severityDist = JSON.parse('{{ severity_dist|default:"{}"|escapejs }}');
+  const genderDist = JSON.parse('{{ gender_dist|default:"{}"|escapejs }}');
+
+  // Helper to extract keys and values from objects
+  function keysAndValues(obj) {
+    const keys = Object.keys(obj).sort();
+    const values = keys.map(k => obj[k]);
+    return {keys, values};
+  }
+
+  // Create gradient contexts
+  const ctx = document.getElementById('dailyLine').getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+  gradient.addColorStop(0, 'rgba(102, 126, 234, 0.4)');
+  gradient.addColorStop(1, 'rgba(102, 126, 234, 0)');
+
+  // Enhanced Color palette
+  const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA502', '#9966FF', '#FF6384', '#C9CBCF', '#4BC0C0'];
+
+  // Daily Line Chart
+  if (daily.length > 0) {
+    const days = daily.map(x => x.date);
+    const counts = daily.map(x => x.count);
+    new Chart(document.getElementById('dailyLine'), {
+      type: 'line',
+      data: {
+        labels: days,
+        datasets: [{
+          label: 'Daily Cases',
+          data: counts,
+          fill: true,
+          borderColor: '#667eea',
+          backgroundColor: 'rgba(102, 126, 234, 0.1)',
+          pointRadius: 5,
+          pointBackgroundColor: '#667eea',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointHoverRadius: 7,
+          tension: 0.4,
+          borderWidth: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {display: true, labels: {padding: 15, font: {size: 12, weight: 'bold'}}}
+        },
+        scales: {
+          y: {beginAtZero: true, grid: {drawBorder: false}, ticks: {font: {size: 11}}}
+        }
+      }
+    });
+  }
+
+  // Monthly Line Chart
+  if (monthly.length > 0) {
+    const months = monthly.map(x => x.date);
+    const counts = monthly.map(x => x.count);
+    new Chart(document.getElementById('monthlyLine'), {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: [{
+          label: 'Monthly Cases',
+          data: counts,
+          fill: true,
+          borderColor: '#764ba2',
+          backgroundColor: 'rgba(118, 75, 162, 0.1)',
+          pointRadius: 6,
+          pointBackgroundColor: '#764ba2',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointHoverRadius: 8,
+          tension: 0.4,
+          borderWidth: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {display: true, labels: {padding: 15, font: {size: 12, weight: 'bold'}}}
+        },
+        scales: {
+          y: {beginAtZero: true, grid: {drawBorder: false}, ticks: {font: {size: 11}}}
+        }
+      }
+    });
+  }
+
+  // Disease Bar Chart
+  const d = keysAndValues(diseaseCounts);
+  new Chart(document.getElementById('diseaseBar'), {
+    type: 'bar',
+    data: {
+      labels: d.keys,
+      datasets: [{
+        label: 'Count',
+        data: d.values,
+        backgroundColor: colors.slice(0, d.keys.length),
+        borderRadius: 5,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      indexAxis: 'y',
+      plugins: {
+        legend: {display: false}
+      },
+      scales: {
+        x: {beginAtZero: true, grid: {drawBorder: false}}
+      }
+    }
+  });
+
+  // Location Pie Chart
+  const l = keysAndValues(locationCounts);
+  new Chart(document.getElementById('locationPie'), {
+    type: 'pie',
+    data: {
+      labels: l.keys,
+      datasets: [{
+        data: l.values,
+        backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b', '#fa709a'],
+        borderColor: '#fff',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {position: 'bottom', labels: {padding: 15, font: {size: 11, weight: 'bold'}}}
+      }
+    }
+  });
+
+  // Severity Doughnut Chart
+  const s = keysAndValues(severityDist);
+  new Chart(document.getElementById('severityDoughnut'), {
+    type: 'doughnut',
+    data: {
+      labels: s.keys.map(k => k.charAt(0).toUpperCase() + k.slice(1)),
+      datasets: [{
+        data: s.values,
+        backgroundColor: ['#FF6B6B', '#FFA502', '#45B7D1'],
+        borderColor: '#fff',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {position: 'bottom', labels: {padding: 15, font: {size: 11, weight: 'bold'}}}
+      }
+    }
+  });
+
+  // Age Group Bar Chart
+  const a = keysAndValues(ageGroup);
+  new Chart(document.getElementById('ageGroupBar'), {
+    type: 'bar',
+    data: {
+      labels: a.keys,
+      datasets: [{
+        label: 'Count',
+        data: a.values,
+        backgroundColor: 'rgba(255, 107, 107, 0.8)',
+        borderColor: '#FF6B6B',
+        borderWidth: 2,
+        borderRadius: 5,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {display: false}
+      },
+      scales: {
+        y: {beginAtZero: true, grid: {drawBorder: false}}
+      }
+    }
+  });
+
+  // Gender Pie Chart
+  const g = keysAndValues(genderDist);
+  const genderLabels = g.keys.map(k => {
+    if (k === 'M') return '👨 Male';
+    if (k === 'F') return '👩 Female';
+    return '👤 Other';
+  });
+  new Chart(document.getElementById('genderPie'), {
+    type: 'pie',
+    data: {
+      labels: genderLabels,
+      datasets: [{
+        data: g.values,
+        backgroundColor: ['#4ECDC4', '#FF6B9D', '#C0C0C0'],
+        borderColor: '#fff',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {position: 'bottom', labels: {padding: 15, font: {size: 11, weight: 'bold'}}}
+      }
+    }
+  });
+
+  // start auto-refresh for dashboard container
+  $(function(){
+      startAutoRefresh(window.location.href);
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+{% block title %}Alert Rules{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-exclamation-triangle"></i> Alert Rules Management</h1>
+        <div>
+          <button class="btn btn-primary" data-toggle="modal" data-target="#addRuleModal">
+            <i class="fas fa-plus"></i> Add Rule
+          </button>
+          <button class="btn btn-info" onclick="runDiseaseCheck()">
+            <i class="fas fa-search"></i> Check Diseases Now
+          </button>
+          <a href="{% url 'alerts:notification_center' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Notifications
+          </a>
+        </div>
+      </div>
+
+      <!-- Alert Summary Dashboard -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="card bg-primary text-white">
+            <div class="card-body">
+              <h5 class="card-title"><i class="fas fa-bell"></i> Today's Alerts</h5>
+              <h2>{{ alert_summary.total_alerts_today }}</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card bg-warning text-white">
+            <div class="card-body">
+              <h5 class="card-title"><i class="fas fa-chart-line"></i> Active Diseases</h5>
+              <h2>{{ alert_summary.active_diseases|length }}</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card bg-danger text-white">
+            <div class="card-body">
+              <h5 class="card-title"><i class="fas fa-exclamation-triangle"></i> Critical Alerts</h5>
+              <h2>{{ alert_summary.critical_alerts }}</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card bg-success text-white">
+            <div class="card-body">
+              <h5 class="card-title"><i class="fas fa-arrow-up"></i> Trending Diseases</h5>
+              <h2>{{ alert_summary.trending_diseases|length }}</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trending Diseases Alert -->
+      {% if alert_summary.trending_diseases %}
+      <div class="alert alert-warning">
+        <h5><i class="fas fa-exclamation-triangle"></i> Currently Trending Diseases:</h5>
+        <ul class="mb-0">
+          {% for disease in alert_summary.trending_diseases %}
+          <li><strong>{{ disease.name }}</strong>: {{ disease.cases }} cases, {{ disease.growth_rate|floatformat:1 }}% growth</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <!-- Alert Rules List -->
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Active Alert Rules</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Disease</th>
+                  <th>Threshold</th>
+                  <th>Time Window</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for rule in alert_rules %}
+                <tr>
+                  <td>
+                    <strong>{{ rule.name }}</strong>
+                    {% if rule.description %}
+                    <br><small class="text-muted">{{ rule.description }}</small>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="badge badge-secondary">{{ rule.get_trigger_type_display }}</span>
+                  </td>
+                  <td>
+                    {% if rule.disease_name %}
+                    <span class="badge badge-info">{{ rule.disease_name }}</span>
+                    {% else %}
+                    <em>All Diseases</em>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if rule.trigger_type == 'DISEASE_INCREASE' %}
+                      {{ rule.threshold_value }}%
+                    {% elif rule.trigger_type == 'DISEASE_SPIKE' %}
+                      {{ rule.threshold_value }}% spike
+                    {% else %}
+                      {{ rule.threshold_value }}
+                    {% endif %}
+                  </td>
+                  <td>{{ rule.time_window_days }} days</td>
+                  <td>
+                    {% if rule.is_active %}
+                    <span class="badge badge-success">Active</span>
+                    {% else %}
+                    <span class="badge badge-secondary">Inactive</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="editRule('{{ rule.id }}')">
+                      <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteRule('{{ rule.id }}', '{{ rule.name|escapejs }}')">
+                      <i class="fas fa-trash"></i> Delete
+                    </button>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="7" class="text-center text-muted">
+                    No alert rules configured yet.
+                    <br><small>Create rules to monitor disease increases and get automatic alerts.</small>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Rule Modal -->
+<div class="modal fade" id="addRuleModal" tabindex="-1" role="dialog" aria-labelledby="addRuleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addRuleModalLabel">Add Alert Rule</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form id="ruleForm">
+        <div class="modal-body">
+          <input type="hidden" id="ruleId" name="rule_id">
+          <div class="form-group">
+            <label for="ruleName">Rule Name</label>
+            <input type="text" class="form-control" id="ruleName" name="name" required>
+          </div>
+          <div class="form-group">
+            <label for="ruleDescription">Description</label>
+            <textarea class="form-control" id="ruleDescription" name="description" rows="2" placeholder="Optional description of the alert rule"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="ruleType">Alert Type</label>
+            <select class="form-control" id="ruleType" name="trigger_type" required onchange="updateThresholdHelp()">
+              {% for type_code, type_name in trigger_types %}
+              <option value="{{ type_code }}">{{ type_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ruleDisease">Disease Name (optional)</label>
+            <input type="text" class="form-control" id="ruleDisease" name="disease_name" placeholder="Leave empty to monitor all diseases">
+            <small class="form-text text-muted">Specify a disease name to monitor only that disease, or leave empty for all diseases.</small>
+          </div>
+          <div class="form-group">
+            <label for="ruleThreshold">Threshold Value</label>
+            <input type="number" step="0.1" class="form-control" id="ruleThreshold" name="threshold" required>
+            <small class="form-text text-muted" id="thresholdHelp">Percentage increase that triggers the alert</small>
+          </div>
+          <div class="form-group">
+            <label for="ruleTimeWindow">Time Window (days)</label>
+            <input type="number" class="form-control" id="ruleTimeWindow" name="time_window" value="7" min="1" max="90" required>
+            <small class="form-text text-muted">Number of days to analyze for trend detection</small>
+          </div>
+          <div class="form-group">
+            <label for="ruleRoles">Notify Roles</label>
+            <input type="text" class="form-control" id="ruleRoles" name="notify_roles" value="admin,doctor" required>
+            <small class="form-text text-muted">Comma-separated roles: admin,doctor,analyst,patient</small>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="ruleEmail" name="email_alert" checked>
+            <label class="form-check-label" for="ruleEmail">
+              Send email alerts
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Rule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+$(function(){
+  // CSRF token setup for AJAX requests
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+  // Get CSRF token from the hidden input field
+  const tokenElement = document.querySelector('[name=csrfmiddlewaretoken]');
+  const csrftoken = tokenElement ? tokenElement.value : getCookie('csrftoken');
+  $.ajaxSetup({
+    beforeSend: function(xhr, settings) {
+      if (!(/^http:.*/.test(settings.url) || /^https:.*/.test(settings.url))) {
+        if (csrftoken) {
+          xhr.setRequestHeader("X-CSRFToken", csrftoken);
+        }
+      }
+    }
+  });
+  $('#ruleForm').submit(function(e){
+    e.preventDefault();
+    var formData = {
+      name: $('#ruleName').val(),
+      description: $('#ruleDescription').val(),
+      trigger_type: $('#ruleType').val(),
+      disease_name: $('#ruleDisease').val(),
+      threshold: parseFloat($('#ruleThreshold').val()),
+      time_window: parseInt($('#ruleTimeWindow').val()),
+      notify_roles: $('#ruleRoles').val(),
+      email_alert: $('#ruleEmail').is(':checked')
+    };
+    var ruleId = $('#ruleId').val();
+    var url = ruleId ? `/alerts/api/rules/${ruleId}/` : '/alerts/api/rules/';
+    var method = ruleId ? 'PUT' : 'POST';
+    $.ajax({
+      url: url,
+      type: method,
+      contentType: 'application/json',
+      data: JSON.stringify(formData),
+      success: function(){
+        location.reload();
+      },
+      error: function(xhr){
+        alert('Error saving rule: ' + (xhr.responseJSON ? xhr.responseJSON.error : xhr.responseText));
+      }
+    });
+  });
+  window.editRule = function(id){
+    $.get(`/alerts/api/rules/${id}/`, function(data){
+      $('#ruleId').val(data.id);
+      $('#ruleName').val(data.name);
+      $('#ruleDescription').val(data.description);
+      $('#ruleType').val(data.trigger_type);
+      $('#ruleDisease').val(data.disease_name || '');
+      $('#ruleThreshold').val(data.threshold_value);
+      $('#ruleTimeWindow').val(data.time_window_days);
+      $('#ruleRoles').val(data.notify_roles);
+      $('#ruleEmail').prop('checked', data.email_alert);
+      $('#addRuleModalLabel').text('Edit Alert Rule');
+      updateThresholdHelp();
+      $('#addRuleModal').modal('show');
+    });
+  };
+  window.deleteRule = function(id, name){
+    if (confirm(`Are you sure you want to delete the rule "${name}"?`)) {
+      $.ajax({
+        url: `/alerts/api/rules/${id}/`,
+        type: 'DELETE',
+        success: function(){
+          location.reload();
+        }
+      });
+    }
+  };
+  window.runDiseaseCheck = function(){
+    if (confirm('Run disease monitoring check now? This will check all active alert rules.')) {
+      $.post('/alerts/api/check-diseases/', function(data){
+        alert(`Disease check completed! ${data.alerts_created} alerts created.`);
+        location.reload();
+      }).fail(function(){
+        alert('Error running disease check. Please try again.');
+      });
+    }
+  };
+  window.updateThresholdHelp = function(){
+    var type = $('#ruleType').val();
+    var helpText = '';
+    if (type === 'DISEASE_INCREASE') {
+      helpText = 'Percentage growth rate that triggers alert (e.g., 25 for 25% increase)';
+    } else if (type === 'DISEASE_SPIKE') {
+      helpText = 'Percentage spike rate for sudden increases (e.g., 50 for 50% spike)';
+    } else {
+      helpText = 'Threshold value for this alert type';
+    }
+    $('#thresholdHelp').text(helpText);
+  };
+  $('#addRuleModal').on('show.bs.modal', function(){
+    $('#ruleForm')[0].reset();
+    $('#ruleId').val('');
+    $('#ruleTimeWindow').val('7');
+    $('#ruleRoles').val('admin,doctor');
+    $('#ruleEmail').prop('checked', true);
+    $('#addRuleModalLabel').text('Add Alert Rule');
+    updateThresholdHelp();
+  });
+});
+</script>
+{% endblock %}

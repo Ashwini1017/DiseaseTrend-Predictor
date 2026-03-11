@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Book Appointment{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="fas fa-calendar-plus"></i> Book an Appointment</h3>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.hospital.id_for_label }}" class="form-label">Select Hospital <span class="text-danger">*</span></label>
+                            {{ form.hospital }}
+                            {% if form.hospital.errors %}
+                                <div class="invalid-feedback d-block">{{ form.hospital.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">{{ form.hospital.help_text }}</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.doctor.id_for_label }}" class="form-label">Select Doctor <span class="text-danger">*</span></label>
+                            {{ form.doctor }}
+                            {% if form.doctor.errors %}
+                                <div class="invalid-feedback d-block">{{ form.doctor.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">{{ form.doctor.help_text }}</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.appointment_date.id_for_label }}" class="form-label">Date <span class="text-danger">*</span></label>
+                                {{ form.appointment_date }}
+                                {% if form.appointment_date.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.appointment_date.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="{{ form.appointment_time.id_for_label }}" class="form-label">Time <span class="text-danger">*</span></label>
+                                {{ form.appointment_time }}
+                                {% if form.appointment_time.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.appointment_time.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="{{ form.time_period.id_for_label }}" class="form-label">AM/PM <span class="text-danger">*</span></label>
+                                {{ form.time_period }}
+                                {% if form.time_period.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.time_period.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.reason.id_for_label }}" class="form-label">Reason for Appointment</label>
+                            {{ form.reason }}
+                            {% if form.reason.errors %}
+                                <div class="invalid-feedback d-block">{{ form.reason.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-check"></i> Book Appointment
+                            </button>
+                            <a href="{% url 'patients:view_my_appointments' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </a>
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Note:</strong> Your appointment will be pending until the doctor approves it. 
+                        You will receive a notification once the status changes.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

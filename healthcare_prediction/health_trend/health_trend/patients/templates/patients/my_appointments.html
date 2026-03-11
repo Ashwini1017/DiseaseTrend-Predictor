@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Appointments{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0"><i class="fas fa-calendar"></i> My Appointments</h3>
+                    <a href="{% url 'patients:book_appointment' %}" class="btn btn-light btn-sm">
+                        <i class="fas fa-plus"></i> Book New Appointment
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if appointments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Date & Time</th>
+                                        <th>Hospital</th>
+                                        <th>Doctor</th>
+                                        <th>Specialization</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appointment in appointments %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ appointment.appointment_date|date:"M d, Y" }}</strong><br>
+<small class="text-muted">{{ appointment.appointment_time|time:"g:i A" }}</small>
+                                            </td>
+                                            <td>
+                                                {% if appointment.hospital %}
+                                                    {{ appointment.hospital.name }}
+                                                {% else %}
+                                                    <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if appointment.doctor %}
+                                                    Dr. {{ appointment.doctor.user.get_full_name|default:appointment.doctor.user.username }}
+                                                {% else %}
+                                                    <span class="badge bg-warning">Unassigned</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if appointment.doctor and appointment.doctor.specialization %}
+                                                    {{ appointment.doctor.specialization }}
+                                                {% else %}
+                                                    <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if appointment.reason %}
+                                                    <small>{{ appointment.reason|truncatewords:5 }}</small>
+                                                {% else %}
+                                                    <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if appointment.status == "pending" %}
+                                                    <span class="badge bg-warning">Pending</span>
+                                                {% elif appointment.status == "approved" %}
+                                                    <span class="badge bg-success">Approved</span>
+                                                {% elif appointment.status == "completed" %}
+                                                    <span class="badge bg-info">Completed</span>
+                                                {% elif appointment.status == "cancelled" %}
+                                                    <span class="badge bg-danger">Cancelled</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if appointment.status in "pending|approved" %}
+                                                    <a href="{% url 'patients:cancel_appointment' appointment.id %}" 
+                                                       class="btn btn-sm btn-danger" 
+                                                       onclick="return confirm('Are you sure?')">
+                                                        <i class="fas fa-times"></i> Cancel
+                                                    </a>
+                                                {% else %}
+                                                    <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            You don't have any appointments yet. 
+                            <a href="{% url 'patients:book_appointment' %}">Book one now!</a>
+                        </div>
+                    {% endif %}
+
+                    <a href="{% url 'patients:my_profile' %}" class="btn btn-secondary mt-3">
+                        <i class="fas fa-arrow-left"></i> Back to Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

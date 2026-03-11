@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Notification Settings{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-cog"></i> Notification Settings</h1>
+        <a href="{% url 'alerts:notification_center' %}" class="btn btn-outline-secondary">
+          <i class="fas fa-arrow-left"></i> Back to Notifications
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Configure Your Notification Preferences</h5>
+        </div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+              <label for="email_notifications">Email Notifications</label>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="email_notifications" name="email_notifications" {% if settings.email_notifications %}checked{% endif %}>
+                <label class="form-check-label" for="email_notifications">
+                  Receive notifications via email
+                </label>
+              </div>
+              <small class="form-text text-muted">Get important alerts and updates sent to your email address.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="browser_notifications">Browser Notifications</label>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="browser_notifications" name="browser_notifications" {% if settings.browser_notifications %}checked{% endif %}>
+                <label class="form-check-label" for="browser_notifications">
+                  Receive notifications in your browser
+                </label>
+              </div>
+              <small class="form-text text-muted">Get real-time notifications in your browser when available.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="sms_notifications">SMS Notifications</label>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="sms_notifications" name="sms_notifications" {% if settings.sms_notifications %}checked{% endif %}>
+                <label class="form-check-label" for="sms_notifications">
+                  Receive notifications via SMS
+                </label>
+              </div>
+              <small class="form-text text-muted">Get important alerts sent to your phone via SMS.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="push_notifications">Push Notifications</label>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="push_notifications" name="push_notifications" {% if settings.push_notifications %}checked{% endif %}>
+                <label class="form-check-label" for="push_notifications">
+                  Receive push notifications on mobile devices
+                </label>
+              </div>
+              <small class="form-text text-muted">Get push notifications on your mobile devices when available.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="notification_types">Notification Types</label>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="disease_alerts" name="disease_alerts" {% if settings.disease_alerts %}checked{% endif %}>
+                    <label class="form-check-label" for="disease_alerts">
+                      <span class="badge badge-danger">Disease Alerts</span> Disease trend alerts
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="appointment_reminders" name="appointment_reminders" {% if settings.appointment_reminders %}checked{% endif %}>
+                    <label class="form-check-label" for="appointment_reminders">
+                      <span class="badge badge-info">Appointment Reminders</span> Appointment notifications
+                    </label>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="system_updates" name="system_updates" {% if settings.system_updates %}checked{% endif %}>
+                    <label class="form-check-label" for="system_updates">
+                      <span class="badge badge-success">System Updates</span> System maintenance notifications
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <small class="form-text text-muted">Choose which types of notifications you want to receive.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i> Save Settings
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

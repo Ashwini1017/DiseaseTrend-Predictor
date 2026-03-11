@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Report Builder{% endblock %}
+{% block content %}
+<h1>Report Builder</h1>
+<form method="post">{% csrf_token %}
+  <div class="form-group">
+    <label>Report Type</label>
+    <select class="form-control" name="report_type">
+      {% for t in templates %}
+      <option value="{{ t.report_type }}">{{ t.get_report_type_display }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Format</label>
+    <select class="form-control" name="format">
+      <option value="PDF">PDF</option>
+      <option value="EXCEL">Excel</option>
+    </select>
+  </div>
+  <button class="btn btn-primary" type="submit">Generate</button>
+</form>
+{% endblock %}

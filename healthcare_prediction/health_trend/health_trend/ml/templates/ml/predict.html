@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+
+{% block title %}Disease Prediction - ARIMA ML{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <h2><i class="fas fa-brain"></i> Disease Trend Prediction & Forecasting</h2>
+      <p class="text-muted">AI-powered ARIMA forecasts for all diseases in the system</p>
+    </div>
+  </div>
+
+  <!-- Filter Card -->
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-light">
+          <h5 class="mb-0"><i class="fas fa-filter"></i> Forecast Period</h5>
+        </div>
+        <div class="card-body">
+          <form method="get" class="form-inline">
+            <label for="days" class="mr-3"><strong>Select Forecast Days:</strong></label>
+            <select name="days" id="days" class="form-control mr-3" style="width: auto;">
+              <option value="7" {% if forecast_days == 7 %}selected{% endif %}>7 days</option>
+              <option value="14" {% if forecast_days == 14 %}selected{% endif %}>14 days</option>
+              <option value="30" {% if forecast_days == 30 %}selected{% endif %}>30 days</option>
+              <option value="60" {% if forecast_days == 60 %}selected{% endif %}>60 days</option>
+            </select>
+
+            <a href="?span=10y_to_2030" class="btn btn-outline-secondary ml-2" title="Show last 10 years of history and forecast through 2030">10 years → 2030</a>
+
+            <label for="disease" class="mr-3"><strong>Disease:</strong></label>
+            <select name="disease" id="disease" class="form-control mr-3" style="width: auto;">
+              <option value="All" {% if selected_disease == 'All' %}selected{% endif %}>All Diseases</option>
+              {% for d in all_diseases %}
+                <option value="{{ d }}" {% if selected_disease == d %}selected{% endif %}>{{ d }}</option>
+              {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-sync"></i> Update Forecast
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card bg-gradient-primary text-white shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="card-title">Total Diseases</h6>
+              <h2 class="mb-0">{{ total_diseases }}</h2>
+            </div>
+            <i class="fas fa-disease fa-3x opacity-25"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-gradient-info text-white shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="card-title">Forecast Period</h6>
+              <h2 class="mb-0">{{ forecast_days }} days</h2>
+            </div>
+            <i class="fas fa-calendar fa-3x opacity-25"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-gradient-success text-white shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="card-title">Model Type</h6>
+              <h2 class="mb-0">ARIMA</h2>
+            </div>
+            <i class="fas fa-chart-line fa-3x opacity-25"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Disease Cards -->
+  {% if disease_forecasts %}
+    {% for disease in disease_forecasts %}
+    {% if forloop.first %}
+    <div class="row mb-4">
+      <div class="col-md-12">
+        <div class="card shadow-sm border-left-primary">
+          <div class="card-header bg-light">
+            <div class="d-flex justify-content-between align-items-center">
+              <h4 class="mb-0"><i class="fas fa-virus"></i> {{ disease.disease_name }}</h4>
+              <span class="badge badge-primary badge-lg" style="font-size: 0.9rem;">{{ disease.total_cases }} cases</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Metrics Row -->
+            <div class="row mb-4">
+              <div class="col-md-4">
+                <div class="metric-box">
+                  <p class="text-muted mb-1"><i class="fas fa-chart-bar"></i> Total Cases</p>
+                  <h3 class="mb-0">{{ disease.total_cases }}</h3>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="metric-box">
+                  <p class="text-muted mb-1"><i class="fas fa-arrow-trend-up"></i> Growth Rate</p>
+                  <h3 class="mb-0">
+                    {% if disease.growth_rate is none %}
+                      <span class="text-secondary">N/A</span>
+                    {% elif disease.growth_rate > 0 %}
+                      <span class="text-danger">+{{ disease.growth_rate }}%</span>
+                    {% elif disease.growth_rate < 0 %}
+                      <span class="text-success">{{ disease.growth_rate }}%</span>
+                    {% else %}
+                      <span class="text-secondary">→ 0%</span>
+                    {% endif %}
+                  </h3>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="metric-box">
+                  <p class="text-muted mb-1"><i class="fas fa-calendar-check"></i> Latest Date</p>
+                  <h5 class="mb-0">{{ disease.latest_date }}</h5>
+                </div>
+              </div>
+            </div>
+
+            <!-- Forecast Chart -->
+            {% if disease.forecast_data != '[]' %}
+            <div class="chart-container" style="position: relative; height: 300px; margin-bottom: 2rem;">
+              <canvas id="chart-{{ disease.disease_name|slugify }}"></canvas>
+            </div>
+
+            <!-- Forecast Table -->
+            <div class="table-responsive mt-3">
+              <table class="table table-sm table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>Date</th>
+                    <th>Predicted Cases</th>
+                    <th>95% Confidence Interval</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Forecast items will be rendered from JSON data -->
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+              <i class="fas fa-info-circle"></i> Insufficient data for forecasting (need at least 2 records)
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Store forecast data in data attributes for JS -->
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const chartData = JSON.parse('{{ disease.forecast_data|default:"[]"|escapejs }}');
+        const historyData = JSON.parse('{{ disease.history_data|default:"[]"|escapejs }}');
+        if (chartData.length > 0 || historyData.length > 0) {
+          // build combined labels covering history then forecast
+          const historyDates = historyData.map(x => x.date);
+          const historyCounts = historyData.map(x => x.count);
+          const dates = historyDates.concat(chartData.map(x => x.date));
+          const predicted = historyDates.map(_ => null).concat(chartData.map(x => x.predicted));
+          const lower = historyDates.map(_ => null).concat(chartData.map(x => x.lower));
+          const upper = historyDates.map(_ => null).concat(chartData.map(x => x.upper));
+
+          const ctx = document.getElementById('chart-{{ disease.disease_name|slugify }}');
+          if (ctx) {
+            new Chart(ctx, {
+              type: 'line',
+              data: {
+                labels: dates,
+                datasets: [
+                  {
+                    label: 'Historical Cases',
+                    data: historyCounts.concat(Array(chartData.length).fill(null)),
+                    borderColor: '#444',
+                    backgroundColor: 'rgba(0,0,0,0.05)',
+                    borderWidth: 2,
+                    fill: false,
+                    tension: 0.3,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#444',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1
+                  },
+                  {
+                    label: 'Predicted Cases',
+                    data: predicted,
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: 'rgb(75, 192, 192)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                  },
+                  {
+                    label: 'Upper Bound (95% CI)',
+                    data: upper,
+                    borderColor: 'rgba(255, 99, 132, 0.3)',
+                    borderDash: [5, 5],
+                    fill: false,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    borderWidth: 1
+                  },
+                  {
+                    label: 'Lower Bound (95% CI)',
+                    data: lower,
+                    borderColor: 'rgba(75, 192, 75, 0.3)',
+                    borderDash: [5, 5],
+                    fill: false,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    borderWidth: 1
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: {
+                    display: true,
+                    position: 'bottom'
+                  },
+                  title: {
+                    display: true,
+                    text: '{{ forecast_days }}-Day ARIMA Forecast'
+                  }
+                },
+                scales: {
+                  y: {
+                    beginAtZero: true,
+                    ticks: {
+                      callback: function(value) {
+                        return Math.round(value);
+                      }
+                    }
+                  }
+                }
+              }
+            });
+          }
+        }
+      });
+    </script>
+    {% endif %}
+    {% endfor %}
+  {% else %}
+    <div class="row">
+      <div class="col-md-12">
+        <div class="alert alert-warning alert-lg">
+          <i class="fas fa-exclamation-triangle fa-2x mr-3" style="float: left;"></i>
+          <h5 class="alert-heading">No Disease Data Available</h5>
+          <p class="mb-0">Please add patient records with disease information before generating forecasts. Go to <a href="/patients/upload/" class="alert-link">Upload Patient Data</a> to get started.</p>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+<style>
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  
+  .bg-gradient-info {
+    background: linear-gradient(135deg, #61a3ec 0%, #1e90ff 100%);
+  }
+  
+  .bg-gradient-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  }
+  
+  .badge-lg {
+    padding: 0.5rem 1rem;
+    font-size: 0.95rem;
+  }
+  
+  .border-left-primary {
+    border-left: 4px solid #667eea !important;
+  }
+  
+  .metric-box {
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 0.5rem;
+    border-left: 3px solid #667eea;
+  }
+  
+  .metric-box p {
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  
+  .metric-box h3 {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #333;
+  }
+  
+  .metric-box h5 {
+    font-size: 1.1rem;
+    color: #666;
+  }
+  
+  .chart-container {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 0.5rem;
+  }
+  
+  .opacity-25 {
+    opacity: 0.25;
+  }
+  
+  .alert-lg {
+    padding: 2rem;
+  }
+</style>
+{% endblock %}
